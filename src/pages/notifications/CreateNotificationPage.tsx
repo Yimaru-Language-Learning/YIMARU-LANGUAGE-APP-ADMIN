@@ -555,6 +555,7 @@ export function CreateNotificationPage() {
           targetUsers: data.target_users,
           devicesTargeted: data.devices_targeted,
           pushImage: data.image,
+          failures: data.failures,
           completedAt,
           apiMessage: result.message || undefined,
         })

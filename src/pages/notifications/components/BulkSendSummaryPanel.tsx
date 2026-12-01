@@ -15,7 +15,7 @@ import { Card, CardContent } from "../../../components/ui/card"
 import { channelLabel, formatScheduledAtLabel } from "../../../lib/notificationBulk"
 import { formatAppDateTimeSeconds } from "../../../lib/datetime"
 import { cn } from "../../../lib/utils"
-import type { NotificationChannel } from "../../../types/notification.types"
+import type { BulkPushFailure, NotificationChannel } from "../../../types/notification.types"
 import { UnassignedLabel } from "../../../lib/displayValue"
 
 export type BulkSendSummary =
@@ -31,6 +31,7 @@ export type BulkSendSummary =
       targetUsers?: number
       devicesTargeted?: number
       pushImage?: string
+      failures?: BulkPushFailure[]
       completedAt: string
       apiMessage?: string
     }
@@ -247,6 +248,38 @@ export function BulkSendSummaryPanel({ summary, onDismiss }: BulkSendSummaryPane
                 Targeted users have no active FCM device tokens. They must register a device
                 from the learner app while logged in.
               </p>
+            ) : null}
+            {isPush && summary.failures && summary.failures.length > 0 ? (
+              <div className="rounded-lg border border-grayScale-200 bg-white px-3 py-2.5 text-xs">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-grayScale-400">
+                  Failure breakdown
+                </p>
+                <ul className="space-y-1 text-grayScale-700">
+                  {Object.values(
+                    summary.failures.reduce<
+                      Record<string, { error: string; hint?: string; count: number }>
+                    >((acc, f) => {
+                      const key = `${f.error}::${f.hint ?? ""}`
+                      if (!acc[key]) {
+                        acc[key] = { error: f.error, hint: f.hint, count: 0 }
+                      }
+                      acc[key].count += 1
+                      return acc
+                    }, {}),
+                  )
+                    .sort((a, b) => b.count - a.count)
+                    .map((group) => (
+                      <li key={`${group.error}-${group.count}`} className="flex flex-col gap-0.5">
+                        <span className="font-medium">
+                          {group.count} &times; {group.error}
+                        </span>
+                        {group.hint ? (
+                          <span className="text-[11px] text-grayScale-500">{group.hint}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                </ul>
+              </div>
             ) : null}
           </>
         ) : (

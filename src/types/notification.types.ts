@@ -94,6 +94,13 @@ export type TeamRole =
   | "HR"
   | "ANALYST"
 
+export interface BulkPushFailure {
+  user_id: number
+  token_preview: string
+  error: string
+  hint?: string
+}
+
 export interface BulkSendResult {
   total_recipients?: number
   sent: number
@@ -101,6 +108,7 @@ export interface BulkSendResult {
   target_users?: number
   devices_targeted?: number
   image?: string
+  failures?: BulkPushFailure[]
 }
 
 export interface ScheduledNotificationTargetRaw {

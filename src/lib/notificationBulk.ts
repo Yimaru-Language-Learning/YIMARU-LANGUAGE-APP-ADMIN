@@ -74,6 +74,16 @@ export function parseBulkResponseData(data: unknown): BulkSendResult | Scheduled
     devices_targeted:
       data.devices_targeted != null ? Number(data.devices_targeted) : undefined,
     image: data.image != null ? String(data.image) : undefined,
+    failures: Array.isArray(data.failures)
+      ? data.failures
+          .filter(isRecord)
+          .map((f) => ({
+            user_id: Number(f.user_id ?? 0),
+            token_preview: String(f.token_preview ?? ""),
+            error: String(f.error ?? "Unknown error"),
+            hint: f.hint != null ? String(f.hint) : undefined,
+          }))
+      : undefined,
   }
 }
 

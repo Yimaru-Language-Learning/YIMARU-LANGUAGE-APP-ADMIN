@@ -49,6 +49,7 @@ Companion backend docs: see Backend `README.md` and `docs/*-admin-panel-integrat
 - **Roles (RBAC)** — list/create roles, set permissions, bulk deactivate/reactivate, invite into a role
 - **Notifications** — create, schedule, email templates
 - **Payments & subscriptions** — payments list, subscription CSV export helpers
+- **Ads / pop-ups** — localized campaign management, audience/frequency targeting, and aggregate engagement analytics
 - **Issues, FAQs, personas, app ratings, activity logs (user log)**
 - **Settings / profile / legal** — team profile, password change, public about/terms/privacy/account-deletion pages
 
@@ -188,6 +189,7 @@ Defined in `src/app/AppRoutes.tsx`. Authenticated shell: `AppLayout` (sidebar + 
 |------|-----------|--------|
 | Dashboard | `/dashboard` | Default after `/` |
 | Analytics | `/analytics` | Tabbed analytics UI |
+| Ads / pop-ups | `/ads`, `/ads/:id/analytics` | RBAC-gated campaign management and aggregate metrics |
 | Users | `/users/list`, `/users/:id`, groups, deletion-requests | |
 | Roles | `/roles`, `/roles/add` | RBAC |
 | New content | `/new-content`, `/new-content/reorder`, courses, practices, question-types | Primary CMS |
@@ -256,6 +258,7 @@ Yimaru-Admin/
 | `rbac.api.ts` | Roles & permissions |
 | `notifications.api.ts` / `emailTemplates.api.ts` | Messaging |
 | `payments.api.ts` / `subscription-plans.api.ts` / `admin-subscriptions.api.ts` | Monetization |
+| `ads.api.ts` | Ad campaigns and aggregate analytics |
 | `issues.api.ts`, `faq.api.ts`, `ratings.api.ts`, `personas.api.ts` | Support content |
 | `files.api.ts` | Uploads |
 | `activity-logs.api.ts` | Audit trail |

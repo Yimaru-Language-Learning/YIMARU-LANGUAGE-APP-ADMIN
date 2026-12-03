@@ -8,6 +8,7 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Share2,
   UserCircle2,
   Users,
@@ -29,6 +30,7 @@ import { hasExportPermission } from "../../lib/exportPermissions";
 import { SidebarNavGroup } from "./SidebarNavGroup";
 import { useAdminAccess } from "../../hooks/useAdminAccess";
 import { isNavEntryAllowedForTeamRole } from "../../lib/adminAccess";
+import { hasAdsPermission } from "../../lib/adsPermissions";
 
 type NavLinkItem = {
   kind: "link";
@@ -118,6 +120,13 @@ const navEntries: NavEntry[] = [
     label: "Influencer referrals",
     to: "/influencers",
     icon: Share2,
+  },
+  {
+    kind: "link",
+    label: "Ads / Pop-ups",
+    to: "/ads",
+    icon: Megaphone,
+    permission: "ads.list",
   },
   {
     kind: "link",
@@ -327,11 +336,19 @@ export function Sidebar({
                 return null;
               }
               if (
+                entry.permission === "ads.list" &&
+                !permissionsLoading &&
+                !hasAdsPermission("ads.list", permissions, sessionTeamRole)
+              ) {
+                return null;
+              }
+              if (
                 entry.permission &&
                 entry.permission !== "ratings.list_by_target" &&
                 entry.permission !== "personas.list" &&
                 entry.permission !== "activity_logs.list" &&
                 entry.permission !== "subscriptions.export" &&
+                entry.permission !== "ads.list" &&
                 !permissionsLoading &&
                 !hasPermission(entry.permission)
               ) {

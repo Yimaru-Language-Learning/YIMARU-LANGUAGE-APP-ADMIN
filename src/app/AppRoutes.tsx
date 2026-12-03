@@ -78,6 +78,8 @@ import { AppReviewsPage } from "../pages/ratings/AppReviewsPage";
 import { PersonasPage } from "../pages/personas/PersonasPage";
 import { InfluencersListPage } from "../pages/influencers/InfluencersListPage";
 import { InfluencerDetailPage } from "../pages/influencers/InfluencerDetailPage";
+import { AdsListPage } from "../pages/ads/AdsListPage";
+import { AdAnalyticsPage } from "../pages/ads/AdAnalyticsPage";
 
 export function AppRoutes() {
   return (
@@ -358,6 +360,8 @@ export function AppRoutes() {
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/influencers" element={<InfluencersListPage />} />
         <Route path="/influencers/:id" element={<InfluencerDetailPage />} />
+        <Route path="/ads" element={<AdsListPage />} />
+        <Route path="/ads/:id/analytics" element={<AdAnalyticsPage />} />
 
         <Route path="/team" element={<TeamManagementPage />} />
         <Route path="/team/add" element={<AddTeamMemberPage />} />

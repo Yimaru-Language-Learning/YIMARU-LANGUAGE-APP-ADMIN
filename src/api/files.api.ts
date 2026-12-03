@@ -8,11 +8,14 @@ export interface UploadMediaResponse {
   data?: {
     object_key?: string
     url?: string
+    upload_url?: string
+    reference?: string
     content_type?: string
     media_type?: UploadMediaType
     provider?: UploadProvider
     vimeo_id?: string
     embed_url?: string
+    expires_in?: number
   }
   success?: boolean
 }
@@ -111,6 +114,96 @@ export const uploadImageFile = (fileOrUrl: File | string) =>
   typeof fileOrUrl === "string"
     ? uploadMediaFromUrl("image", { sourceUrl: fileOrUrl })
     : uploadMediaFile("image", fileOrUrl)
+
+export interface PresignedImageUpload {
+  reference: string
+  previewUrl: string
+}
+
+function putImageWithProgress(
+  uploadUrl: string,
+  file: File,
+  contentType: string,
+  onProgress?: (percent: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open("PUT", uploadUrl)
+    xhr.setRequestHeader("Content-Type", contentType)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100))
+      }
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve()
+      } else {
+        reject(new Error(`Image upload failed with status ${xhr.status}`))
+      }
+    }
+    xhr.onerror = () => reject(new Error("Network error while uploading image"))
+    xhr.onabort = () => reject(new Error("Image upload was cancelled"))
+    onProgress?.(0)
+    xhr.send(file)
+  })
+}
+
+export async function uploadImageFilePresigned(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<PresignedImageUpload> {
+  const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"])
+  const maxBytes = 10 * 1024 * 1024
+  if (!allowedTypes.has(file.type)) {
+    throw new Error("Choose a JPEG, PNG, or WebP image")
+  }
+  if (file.size <= 0 || file.size > maxBytes) {
+    throw new Error("Image must be larger than 0 bytes and no more than 10 MB")
+  }
+
+  const presignResponse = await http.post<UploadMediaResponse>(
+    "/files/presign-upload",
+    {
+      media_type: "image",
+      filename: file.name,
+      content_type: file.type,
+      file_size: file.size,
+    },
+  )
+  const presign = presignResponse.data.data
+  if (!presign?.object_key || !presign.upload_url || !presign.content_type) {
+    throw new Error("The server returned an incomplete image upload request")
+  }
+
+  await putImageWithProgress(
+    presign.upload_url,
+    file,
+    presign.content_type,
+    onProgress,
+  )
+
+  const completeResponse = await http.post<UploadMediaResponse>(
+    "/files/complete-upload",
+    {
+      object_key: presign.object_key,
+      media_type: "image",
+      file_size: file.size,
+    },
+  )
+  const completed = completeResponse.data.data
+  if (!completed?.url) {
+    throw new Error("The server could not confirm the uploaded image")
+  }
+
+  return {
+    reference:
+      completed.reference ??
+      presign.reference ??
+      `minio://${presign.object_key}`,
+    previewUrl: completed.url,
+  }
+}
 
 export const uploadVideoFile = (fileOrUrl: File | string, options?: UploadMediaOptions) =>
   typeof fileOrUrl === "string"

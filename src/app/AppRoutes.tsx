@@ -80,6 +80,7 @@ import { InfluencersListPage } from "../pages/influencers/InfluencersListPage";
 import { InfluencerDetailPage } from "../pages/influencers/InfluencerDetailPage";
 import { AdsListPage } from "../pages/ads/AdsListPage";
 import { AdAnalyticsPage } from "../pages/ads/AdAnalyticsPage";
+import { DailyLessonsAnalyticsPage } from "../pages/analytics/DailyLessonsAnalyticsPage";
 
 export function AppRoutes() {
   return (
@@ -362,6 +363,7 @@ export function AppRoutes() {
         <Route path="/influencers/:id" element={<InfluencerDetailPage />} />
         <Route path="/ads" element={<AdsListPage />} />
         <Route path="/ads/:id/analytics" element={<AdAnalyticsPage />} />
+        <Route path="/daily-lessons/analytics" element={<DailyLessonsAnalyticsPage />} />
 
         <Route path="/team" element={<TeamManagementPage />} />
         <Route path="/team/add" element={<AddTeamMemberPage />} />

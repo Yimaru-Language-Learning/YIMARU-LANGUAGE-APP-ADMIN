@@ -130,6 +130,12 @@ const navEntries: NavEntry[] = [
   },
   {
     kind: "link",
+    label: "Daily Lessons",
+    to: "/daily-lessons/analytics",
+    icon: BarChart3,
+  },
+  {
+    kind: "link",
     label: "Subscriptions export",
     to: "/subscriptions/export",
     icon: CreditCard,
